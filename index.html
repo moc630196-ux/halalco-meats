@@ -88,3 +88,463 @@
       white-space: nowrap;
       cursor: pointer;
     }
+    .cat-btn.active { background: var(--green); color: #fff; border-color: var(--green); }
+    .search-input, .field-input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .card-title { font-weight: 700; font-size: 0.98rem; }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--green-2);
+      white-space: nowrap;
+    }
+    .badge.est { background: #fef3c7; color: var(--accent); }
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      margin-top: 10px;
+      align-items: center;
+    }
+    .controls select { margin: 0; padding: 8px; font-size: 0.85rem; }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--green); color: #fff; width: 100%; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); }
+    .btn-add { background: var(--green-2); color: #fff; padding: 9px 12px; font-size: 0.85rem; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .row:last-child { border-bottom: none; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+    .ticket {
+      background: var(--surface-2);
+      border: 1px dashed var(--green);
+      border-radius: 12px;
+      padding: 12px;
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      margin-top: 10px;
+    }
+    nav {
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--green); font-weight: 700; }
+    .checkout-modal {
+      position: fixed;
+      inset: 0;
+      height: 100dvh;
+      background: var(--bg);
+      z-index: 40;
+      display: none;
+      flex-direction: column;
+    }
+    .checkout-modal.open { display: flex; }
+    .checkout-body { flex: 1; overflow-y: auto; padding: 16px; }
+    .mode-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .mode-btn {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mode-btn.active { border-color: var(--green); background: var(--surface-2); color: var(--green); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>HalalCo Meats Farm</h1>
+        <small>New Windsor / Westminster, MD • 24/7 Orders</small>
+      </div>
+      <button class="pill" id="header-cart-btn" type="button">Cart (0)</button>
+    </header>
+
+    <main>
+      <section class="view active" id="view-menu">
+        <div class="cats" id="cat-bar"></div>
+        <div id="menu-list"></div>
+      </section>
+
+      <section class="view" id="view-search">
+        <input class="search-input" id="search-input" type="search" placeholder="Search cuts (ribeye, goat shoulder, wings...)" />
+        <div id="search-list"></div>
+      </section>
+
+      <section class="view" id="view-cart">
+        <div class="card">
+          <div class="card-title">Your Order Cart</div>
+          <div id="cart-items" class="muted" style="margin-top:8px;">Cart is empty.</div>
+          <div class="row" style="margin-top:8px;">
+            <strong>Estimated Subtotal</strong>
+            <strong id="cart-total">$0.00</strong>
+          </div>
+          <button class="btn btn-primary" id="open-checkout-btn" type="button" style="margin-top:12px;">Proceed to Checkout</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Recent Orders (Offline History)</div>
+          <div id="orders-list" class="muted" style="margin-top:8px;">No saved orders yet.</div>
+        </div>
+      </section>
+
+      <section class="view" id="view-info">
+        <div class="card">
+          <div class="card-title">Owner Setup — Square Payment Link</div>
+          <p class="muted">Paste your live <code>https://square.link/...</code> URL below. It saves on this device for the checkout button.</p>
+          <input class="field-input" id="square-url-input" type="url" placeholder="https://square.link/u/your-link" />
+          <button class="btn btn-primary" id="save-square-btn" type="button">Save Square Link</button>
+          <div id="square-status" class="muted" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Home Screen / Safari Tip</div>
+          <p class="muted">Once hosted on an HTTPS URL, open in Safari, tap Share (or page menu) → Add to Home Screen.</p>
+        </div>
+      </section>
+    </main>
+
+    <nav>
+      <button class="nav-btn active" data-view="view-menu" type="button">🥩<span>Menu</span></button>
+      <button class="nav-btn" data-view="view-search" type="button">🔎<span>Search</span></button>
+      <button class="nav-btn" data-view="view-cart" type="button">🛒<span id="nav-cart-label">Cart</span></button>
+      <button class="nav-btn" data-view="view-info" type="button">⚙️<span>Info</span></button>
+    </nav>
+  </div>
+
+  <div class="checkout-modal" id="checkout-modal" aria-hidden="true">
+    <header>
+      <div>
+        <h1>Checkout</h1>
+        <small>Square Link or Pay-by-Phone</small>
+      </div>
+      <button class="pill" id="close-checkout-btn" type="button">Close</button>
+    </header>
+    <div class="checkout-body">
+      <div class="card">
+        <div class="mode-toggle">
+          <button class="mode-btn active" id="mode-square" type="button">Square Link</button>
+          <button class="mode-btn" id="mode-phone" type="button">Pay by Phone</button>
+        </div>
+        <input class="field-input" id="cust-name" type="text" placeholder="Full name *" />
+        <input class="field-input" id="cust-phone" type="tel" placeholder="Phone number *" />
+        <select id="fulfillment">
+          <option value="Farm Pickup">Farm Pickup</option>
+          <option value="Local Delivery">Local Delivery</option>
+        </select>
+        <input class="field-input" id="cust-notes" type="text" placeholder="Prep notes / weight questions (optional)" />
+        <button class="btn btn-primary" id="submit-order-btn" type="button">Generate Order Ticket</button>
+        <div id="checkout-msg" class="muted" style="margin-top:8px;"></div>
+        <div id="ticket-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CATEGORIES = ["All", "Cow", "Chicken", "Lamb", "Turkey", "Goat"];
+    const WEIGHTS = [1, 2, 5, 10];
+    const PREPS = ["Standard Cut", "Curry Cut", "Boneless", "Cube/Stew", "Whole/Halves"];
+
+    const CUTS = [
+      ["Ribeye Steak", "Cow", 18.99, true], ["NY Strip", "Cow", 16.99, true], ["Ground Beef 85/15", "Cow", 9.99, true],
+      ["Chuck Roast", "Cow", 11.49, true], ["Brisket", "Cow", 12.99, true], ["Short Ribs", "Cow", 13.99, true],
+      ["Sirloin Tip", "Cow", 12.49, false], ["Oxtail", "Cow", 15.99, false], ["Stew Beef", "Cow", 10.99, false],
+      ["Flank Steak", "Cow", 15.49, false], ["Soup Bones", "Cow", 6.99, false],
+      ["Whole Chicken", "Chicken", 5.99, true], ["Chicken Breast", "Chicken", 7.99, true], ["Chicken Thighs", "Chicken", 6.99, true],
+      ["Drumsticks", "Chicken", 5.49, true], ["Wings", "Chicken", 6.49, true], ["Chicken Tenders", "Chicken", 8.49, false],
+      ["Leg Quarters", "Chicken", 4.99, false], ["Gizzards & Hearts", "Chicken", 4.49, false], ["Split Fryers", "Chicken", 6.29, false],
+      ["Back & Necks", "Chicken", 3.99, false],
+      ["Rack of Lamb", "Lamb", 21.99, true], ["Lamb Chops", "Lamb", 18.99, true], ["Lamb Shoulder", "Lamb", 13.49, true],
+      ["Ground Lamb", "Lamb", 12.99, true], ["Leg of Lamb", "Lamb", 14.99, false], ["Lamb Shanks", "Lamb", 13.99, false],
+      ["Lamb Stew Meat", "Lamb", 13.49, false], ["Lamb Ribs", "Lamb", 12.49, false], ["Lamb Liver", "Lamb", 7.99, false],
+      ["Whole Turkey", "Turkey", 6.99, false], ["Turkey Breast", "Turkey", 9.99, false], ["Turkey Thighs", "Turkey", 7.49, false],
+      ["Turkey Drumsticks", "Turkey", 6.49, false], ["Ground Turkey", "Turkey", 8.49, false], ["Turkey Wings", "Turkey", 5.99, false],
+      ["Turkey Tenderloins", "Turkey", 9.49, false], ["Turkey Necks", "Turkey", 4.49, false],
+      ["Goat Shoulder", "Goat", 12.99, true], ["Goat Leg", "Goat", 13.99, true], ["Goat Curry Cut", "Goat", 12.49, true],
+      ["Goat Ribs", "Goat", 11.99, true], ["Ground Goat", "Goat", 12.49, false], ["Goat Shanks", "Goat", 13.49, false],
+      ["Goat Neck", "Goat", 10.99, false], ["Goat Stew Meat", "Goat", 12.49, false], ["Goat Liver", "Goat", 7.99, false]
+    ].map(([name, cat, price, confirmed], i) => ({ id: i + 1, name, cat, price, confirmed }));
+
+    const STORAGE_KEYS = {
+      cart: "halalco_cart_v1",
+      orders: "halalco_orders_v1",
+      square: "halalco_square_url_v1"
+    };
+
+    let activeCat = "All";
+    let paymentMode = "square";
+    let cart = JSON.parse(localStorage.getItem(STORAGE_KEYS.cart) || "[]");
+    let orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.orders) || "[]");
+    let squareUrl = localStorage.getItem(STORAGE_KEYS.square) || "";
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(cart));
+      localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(orders.slice(0, 25)));
+    }
+
+    function money(n) { return "$" + Number(n).toFixed(2); }
+
+    function renderCats() {
+      const bar = document.getElementById("cat-bar");
+      bar.innerHTML = CATEGORIES.map(c =>
+        `<button class="cat-btn ${c === activeCat ? "active" : ""}" data-cat="${c}" type="button">${c}</button>`
+      ).join("");
+      bar.querySelectorAll(".cat-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCat = btn.dataset.cat;
+          renderCats();
+          renderMenu();
+        });
+      });
+    }
+
+    function cutCardHtml(cut) {
+      return `
+        <div class="card">
+          <div class="card-top">
+            <div>
+              <div class="card-title">${cut.name}</div>
+              <div class="muted">${cut.cat} • ${money(cut.price)} / lb</div>
+            </div>
+            <span class="badge ${cut.confirmed ? "" : "est"}">${cut.confirmed ? "Confirmed" : "Est. Price"}</span>
+          </div>
+          <div class="controls">
+            <select id="w-${cut.id}">${WEIGHTS.map(w => `<option value="${w}">${w} lb</option>`).join("")}</select>
+            <select id="p-${cut.id}">${PREPS.map(p => `<option value="${p}">${p}</option>`).join("")}</select>
+            <button class="btn btn-add" data-add="${cut.id}" type="button">Add</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindAddButtons(container) {
+      container.querySelectorAll("[data-add]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.dataset.add);
+          const cut = CUTS.find(c => c.id === id);
+          const lbs = Number(document.getElementById("w-" + id).value);
+          const prep = document.getElementById("p-" + id).value;
+          cart.push({ id: cut.id, name: cut.name, cat: cut.cat, price: cut.price, lbs, prep });
+          saveState();
+          renderCart();
+          btn.textContent = "Added";
+          setTimeout(() => { btn.textContent = "Add"; }, 700);
+        });
+      });
+    }
+
+    function renderMenu() {
+      const list = document.getElementById("menu-list");
+      const items = activeCat === "All" ? CUTS : CUTS.filter(c => c.cat === activeCat);
+      list.innerHTML = items.map(cutCardHtml).join("");
+      bindAddButtons(list);
+    }
+
+    function renderSearch() {
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const list = document.getElementById("search-list");
+      const matches = CUTS.filter(c => !q || c.name.toLowerCase().includes(q) || c.cat.toLowerCase().includes(q));
+      list.innerHTML = matches.map(cutCardHtml).join("") || `<div class="muted">No matching cuts.</div>`;
+      bindAddButtons(list);
+    }
+
+    function renderCart() {
+      const totalLbs = cart.reduce((s, i) => s + i.lbs, 0);
+      const total = cart.reduce((s, i) => s + i.lbs * i.price, 0);
+      document.getElementById("header-cart-btn").textContent = `Cart (${cart.length})`;
+      document.getElementById("nav-cart-label").textContent = cart.length ? `Cart (${cart.length})` : "Cart";
+      document.getElementById("cart-total").textContent = `${money(total)} (${totalLbs} lb)`;
+
+      const el = document.getElementById("cart-items");
+      if (!cart.length) {
+        el.innerHTML = `<div class="muted">Cart is empty. Add cuts from Menu or Search.</div>`;
+      } else {
+        el.innerHTML = cart.map((item, idx) => `
+          <div class="row">
+            <div>
+              <strong>${item.name}</strong>
+              <div class="muted">${item.lbs} lb • ${item.prep} • ${money(item.lbs * item.price)}</div>
+            </div>
+            <button class="btn btn-secondary" data-rm="${idx}" type="button">Remove</button>
+          </div>
+        `).join("");
+        el.querySelectorAll("[data-rm]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            cart.splice(Number(btn.dataset.rm), 1);
+            saveState();
+            renderCart();
+          });
+        });
+      }
+      renderOrders();
+    }
+
+    function renderOrders() {
+      const el = document.getElementById("orders-list");
+      if (!orders.length) {
+        el.innerHTML = `<div class="muted">No saved orders yet.</div>`;
+        return;
+      }
+      el.innerHTML = orders.map(o => `
+        <div class="row">
+          <div>
+            <strong>${o.ticket}</strong> • ${o.mode}
+            <div class="muted">${o.name} • ${money(o.total)}</div>
+          </div>
+          <span class="badge">${o.fulfillment}</span>
+        </div>
+      `).join("");
+    }
+
+    function switchView(viewId) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(viewId).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === viewId));
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+    document.getElementById("header-cart-btn").addEventListener("click", () => switchView("view-cart"));
+    document.getElementById("search-input").addEventListener("input", renderSearch);
+
+    const squareInput = document.getElementById("square-url-input");
+    const squareStatus = document.getElementById("square-status");
+    squareInput.value = squareUrl;
+    squareStatus.textContent = squareUrl ? `Saved: ${squareUrl}` : "No Square link saved yet.";
+    document.getElementById("save-square-btn").addEventListener("click", () => {
+      const val = squareInput.value.trim();
+      if (val && !val.startsWith("https://")) {
+        squareStatus.textContent = "Please enter a valid https:// URL.";
+        return;
+      }
+      squareUrl = val;
+      localStorage.setItem(STORAGE_KEYS.square, squareUrl);
+      squareStatus.textContent = squareUrl ? `Saved: ${squareUrl}` : "Cleared Square link.";
+    });
+
+    const modal = document.getElementById("checkout-modal");
+    document.getElementById("open-checkout-btn").addEventListener("click", () => {
+      if (!cart.length) {
+        alert("Add at least one cut to your cart first.");
+        return;
+      }
+      modal.classList.add("open");
+    });
+    document.getElementById("close-checkout-btn").addEventListener("click", () => modal.classList.remove("open"));
+
+    document.getElementById("mode-square").addEventListener("click", () => {
+      paymentMode = "square";
+      document.getElementById("mode-square").classList.add("active");
+      document.getElementById("mode-phone").classList.remove("active");
+    });
+    document.getElementById("mode-phone").addEventListener("click", () => {
+      paymentMode = "phone";
+      document.getElementById("mode-phone").classList.add("active");
+      document.getElementById("mode-square").classList.remove("active");
+    });
+
+    document.getElementById("submit-order-btn").addEventListener("click", () => {
+      const name = document.getElementById("cust-name").value.trim();
+      const phone = document.getElementById("cust-phone").value.trim();
+      const fulfillment = document.getElementById("fulfillment").value;
+      const notes = document.getElementById("cust-notes").value.trim();
+      const msg = document.getElementById("checkout-msg");
+      if (!name || !phone) {
+        msg.textContent = "Enter your name and phone number.";
+        return;
+      }
+      const ticket = "HC-" + Math.floor(1000 + Math.random() * 9000);
+      const total = cart.reduce((s, i) => s + i.lbs * i.price, 0);
+      const modeLabel = paymentMode === "square" ? "Square Link" : "Pay by Phone";
+      const lines = [
+        `Ticket: ${ticket}`,
+        `Customer: ${name} (${phone})`,
+        `Fulfillment: ${fulfillment}`,
+        `Payment: ${modeLabel}`,
+        ...cart.map(i => `- ${i.lbs} lb ${i.name} [${i.prep}] (${money(i.lbs * i.price)})`),
+        `Est. Total: ${money(total)}`,
+        notes ? `Notes: ${notes}` : ""
+      ].filter(Boolean).join("\n");
+
+      orders.unshift({ ticket, name, phone, fulfillment, mode: modeLabel, total, createdAt: new Date().toISOString() });
+      cart = [];
+      saveState();
+      renderCart();
+
+      document.getElementById("ticket-box").innerHTML = `<div class="ticket">${lines}</div>`;
+      if (paymentMode === "square" && squareUrl) {
+        msg.textContent = `Opening Square link: ${squareUrl}`;
+        window.open(squareUrl, "_blank", "noopener,noreferrer");
+      } else if (paymentMode === "square") {
+        msg.textContent = "Order saved. Add your Square link in the Info tab to redirect automatically.";
+      } else {
+        msg.textContent = "Order ticket saved for Pay-by-Phone confirmation.";
+      }
+    });
+
+    const manifest = {
+      name: "HalalCo Meats Farm",
+      short_name: "HalalCo Meats",
+      display: "standalone",
+      background_color: "#f6f7f5",
+      theme_color: "#14532d"
+    };
+    const mLink = document.createElement("link");
+    mLink.rel = "manifest";
+    mLink.href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest));
+    document.head.appendChild(mLink);
+
+    renderCats();
+    renderMenu();
+    renderSearch();
+    renderCart();
+  </script>
+</body>
+</html>
